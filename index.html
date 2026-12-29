@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Самозванец на сцене</title>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;600&family=Yeseva+One&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html{font-size:17px}
+body{min-height:100vh;background:radial-gradient(ellipse at 50% 30%,#0f6b68,#073536 75%) fixed;color:#fff6e0;font:400 1rem/1.5 Onest,system-ui,sans-serif;text-align:center;padding:max(64px,env(safe-area-inset-top)) 28px 28px}
+body:before,body:after{content:"";position:fixed;top:0;bottom:0;width:18px;background:repeating-linear-gradient(90deg,#b3163b 0 6px,#7a0a27 6px 12px);box-shadow:0 0 30px #0009}
+body:before{left:0}body:after{right:0}
+main{max-width:520px;margin:auto}
+h1,h2,.num{font-family:"Yeseva One",Georgia,serif;font-weight:400;line-height:1.15;color:#ffd166}
+h1{font-size:2.4rem}h2{font-size:1.8rem;margin:12px 0}
+.art{width:min(55vw,230px);margin:0 auto 8px;display:block}
+button,input{font:600 1rem Onest,system-ui,sans-serif;border-radius:12px;border:2px solid #ffffff40;background:#0006;color:inherit;padding:12px 14px;min-width:0}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible{outline:4px solid #7ff6e8;outline-offset:3px}
+.go{display:block;width:100%;margin-top:18px;background:#ffd166;border-color:#ffd166;color:#3a1020;font-size:1.15rem}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.card{background:#fff6e0;color:#3a1020;border-radius:20px;padding:24px;margin-top:14px;font-size:1.25rem;font-weight:600}
+.num{font-size:6rem}
+#tvb{position:fixed;top:12px;right:30px}
+html.tv{font-size:clamp(16px,min(1.5vw,2.7vh),40px)}
+.tv body{display:flex;align-items:center;padding:4rem 6vw}
+.tv main{max-width:68rem;width:100%}
+.tv .art{width:14rem}
+.tv .grid{grid-template-columns:repeat(4,1fr)}
+.tv .go{max-width:30rem;margin-inline:auto}
+.tv .card{font-size:2rem}
+.tv .num{font-size:13rem}
+.tv button:focus{outline:.3rem solid #7ff6e8;transform:scale(1.05)}
+</style>
+</head>
+<body>
+<button id="tvb">Режим для ТВ</button>
+<main id="app"></main>
+<script>
+const app=document.getElementById('app'),tvb=document.getElementById('tvb');
+const mask=`<svg class="art" viewBox="0 0 120 100" aria-hidden="true"><path d="M8 16q32 12 64 0v32q-4 34-32 42Q12 82 8 48z" fill="#ffd166"/><path d="M20 40q8-9 16 0M44 40q8-9 16 0M22 58q18 24 36 0z" stroke="#3a1020" stroke-width="4" fill="#3a1020"/><path d="M62 34q25 10 50 0v24q-3 26-25 34-20-6-25-30z" fill="#e8476a" stroke="#fff6e0" stroke-width="3"/><path d="M72 54h10M94 54h10M76 76q11-12 24 0" stroke="#fff6e0" stroke-width="4" fill="none" stroke-linecap="round"/></svg>`;
+const scenes=['Ешь мороженое, которое быстро тает','Чистишь зубы огромной щёткой','Выгуливаешь очень сильную собаку','Идёшь по льду в скользких ботинках','Ловишь рыбу, а она тяжёлая','Жонглируешь горячими пирожками','Надуваешь воздушный шар, пока он не лопнет','Моешь слона','Играешь на скрипке перед королём','Ешь очень кислый лимон','Пробираешься мимо спящего дракона','Рисуешь картину на потолке','Отбиваешься от назойливого комара','Делаешь селфи с жирафом','Варишь суп и пробуешь его','Застрял в очень тесном свитере','Летишь на ковре-самолёте в бурю','Укладываешь спать капризного котёнка'];
+let n=4,names=Array.from({length:8},(_,i)=>'Игрок '+(i+1)),score,round,spy,scene,used=[],timer;
+const esc=s=>s.replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+const nm=i=>esc(names[i].trim()||'Игрок '+(i+1));
+const rnd=m=>Math.random()*m|0;
+function show(html,act){clearInterval(timer);app.innerHTML=html;const g=app.querySelector('.go');if(g&&act)g.onclick=act;(g||app.querySelector('button'))?.focus()}
+const page=(title,body,btn,act)=>show(`<h2>${title}</h2>${body}${btn?`<button class="go">${btn}</button>`:''}`,act);
+function menu(){show(`${mask}<h1>Самозванец на сцене</h1><p>Все играют одну и ту же сценку. Один не знает какую и притворяется. Найдите его!</p>
+<div class="grid"><button id="m">Меньше игроков</button><button id="p">Больше игроков</button>${names.slice(0,n).map((v,i)=>`<input data-i="${i}" maxlength="12" aria-label="Имя игрока ${i+1}">`).join('')}</div><button class="go">Открыть занавес</button>`,()=>{score=Array(n).fill(0);round=0;start()});
+app.querySelectorAll('input').forEach(e=>{e.value=names[e.dataset.i];e.oninput=()=>names[e.dataset.i]=e.value});
+for(const [id,d] of [['m',-1],['p',1]]){const b=document.getElementById(id);b.onclick=()=>{n=Math.min(8,Math.max(3,n+d));menu();document.getElementById(id).focus()}}}
+function start(){round++;spy=rnd(n);if(used.length===scenes.length)used=[];do scene=rnd(scenes.length);while(used.includes(scene));used.push(scene);secret(0)}
+function secret(i){if(i===n)return ready();
+page(`Секрет для: ${nm(i)}`,`${mask}<p>Остальные отворачиваются и закрывают глаза.</p>`,'Показать мою роль',()=>
+page(nm(i),`<div class="card">${i===spy?'Ты самозванец! Сценку ты не знаешь. Подглядывай за другими и повторяй.':scenes[scene]}</div>`,'Запомнил, спрятать',()=>secret(i+1)))}
+function count(title,hint,sec,next){page(title,`<p>${hint}</p><div class="num" id="s">${sec}</div>`,'Дальше',next);timer=setInterval(()=>{document.getElementById('s').textContent=--sec;if(!sec)next()},1000)}
+function ready(){page('Все на сцену!',`<p>Встаньте так, чтобы видеть друг друга. По сигналу покажите свою сценку все одновременно и без слов.</p>`,'Мотор!',()=>count('Играем!','Не переставайте двигаться.',20,talk))}
+function talk(){count('Кто притворялся?','Спорьте и защищайтесь, но сценку вслух не называйте. Потом на счёт «три» покажите пальцем.',45,vote)}
+const pick=(list,cb)=>{app.querySelectorAll('.grid button').forEach((b,i)=>b.onclick=()=>cb(list[i]))};
+const grid=a=>`<div class="grid">${a.map(t=>`<button>${t}</button>`).join('')}</div>`;
+function vote(){page('На кого показали больше всего?',`<p>Если голоса разделились, выберите «Ничья».</p>${grid([...Array.from({length:n},(_,i)=>nm(i)),'Ничья'])}`);
+pick([...Array(n+1).keys()],v=>{if(v===spy)return guess();score[spy]+=2;result('Самозванец обманул всех!')})}
+function guess(){const o=[scene];while(o.length<4){const k=rnd(scenes.length);if(!o.includes(k))o.push(k)}o.sort(()=>Math.random()-.5);
+page(`${nm(spy)}, тебя раскрыли!`,`<p>Последний шанс: какую сценку играли остальные?</p>${grid(o.map(k=>scenes[k]))}`);
+pick(o,k=>{score.forEach((_,i)=>{if(i!==spy)score[i]++});if(k===scene)score[spy]+=2;result(k===scene?'Пойман, но сценку угадал!':'Самозванец разоблачён!')})}
+function result(title){const max=Math.max(...score),over=max>=7;
+page(title,`<div class="card">Самозванец: ${nm(spy)}<br>Сценка: ${scenes[scene]}</div>${grid(score.map((s,i)=>`${nm(i)}: ${s}`))}<p>${over?'Овации! Победа: '+score.map((s,i)=>s===max?nm(i):null).filter(Boolean).join(', '):'Играем до 7 очков. Раунд '+round}</p>`,over?'Новый спектакль':'Следующий раунд',over?menu:start)}
+tvb.onclick=()=>{const on=document.documentElement.classList.toggle('tv');tvb.textContent=on?'Обычный режим':'Режим для ТВ';
+if(on)document.documentElement.requestFullscreen?.()?.catch(()=>{});else if(document.fullscreenElement)document.exitFullscreen()};
+addEventListener('keydown',e=>{const step={ArrowUp:-1,ArrowLeft:-1,ArrowDown:1,ArrowRight:1}[e.key];
+if(!step||(e.target.tagName==='INPUT'&&/Left|Right/.test(e.key)))return;e.preventDefault();
+const f=[...document.querySelectorAll('button,input')],i=f.indexOf(document.activeElement);f[(i+step+f.length)%f.length].focus()});
+menu();
+</script>
+</body>
+</html>
